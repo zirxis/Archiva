@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - أرشيفا</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #000000;
+            --primary-white: #ffffff;
+            --charcoal-gray: #1a1a1a;
+            --light-gray: #f5f5f5;
+            --silver-gray: #c0c0c0;
+            --blue-accent: #0066cc;
+            --success-green: #00aa00;
+            --warning-red: #cc0000;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: var(--primary-black);
+            --text-primary: var(--primary-white);
+            --bg-secondary: var(--charcoal-gray);
+            --border-color: #333333;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: var(--primary-white);
+            --text-primary: var(--primary-black);
+            --bg-secondary: var(--light-gray);
+            --border-color: var(--silver-gray);
+        }
+
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="dark"] .nav-blur {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .sidebar {
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            height: calc(100vh - 80px);
+            position: fixed;
+            right: 0;
+            top: 80px;
+            width: 280px;
+            overflow-y: auto;
+            z-index: 40;
+        }
+
+        .main-content {
+            margin-right: 280px;
+            padding: 2rem;
+        }
+
+        .sidebar-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            space-x: 0.75rem;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(0, 102, 204, 0.1);
+        }
+
+        .sidebar-item.active {
+            background: var(--blue-accent);
+            color: white;
+        }
+
+        .stats-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .work-table {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: var(--charcoal-gray);
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+        }
+
+        .table-row {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s ease;
+        }
+
+        .table-row:hover {
+            background: rgba(0, 102, 204, 0.05);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-protected {
+            background: rgba(0, 170, 0, 0.1);
+            color: var(--success-green);
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+
+        .status-expired {
+            background: rgba(204, 0, 0, 0.1);
+            color: var(--warning-red);
+        }
+
+        .btn-primary {
+            background: var(--primary-black);
+            color: var(--primary-white);
+            border: 2px solid var(--primary-white);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-white);
+            color: var(--primary-black);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        .chart-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            height: 400px;
+        }
+
+        .form-input {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--blue-accent);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 nav-blur">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-8">
+                    <a href="index.html" class="text-2xl font-bold text-gradient">أرشيفا</a>
+                    <div class="hidden md:flex space-x-8">
+                        <a href="index.html" class="text-gray-600 hover:text-blue-400 transition-colors">الرئيسية</a>
+                        <a href="marketplace.html" class="text-gray-600 hover:text-blue-400 transition-colors">المكتبة</a>
+                        <a href="register.html" class="text-gray-600 hover:text-blue-400 transition-colors">تسجيل العمل</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="theme-toggle" id="themeToggle"></div>
+                    <button class="lg:hidden btn-secondary px-4 py-2 rounded-lg" onclick="toggleSidebar()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 border-bottom border-gray-200">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                    أ
+                </div>
+                <div>
+                    <div class="font-semibold">أحمد محمد</div>
+                    <div class="text-sm text-gray-500">مبدع محتوى</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar-item active" onclick="showSection('overview')">
+            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+            </svg>
+            نظرة عامة
+        </div>
+        
+        <div class="sidebar-item" onclick="showSection('works')">
+            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            أعمالي
+        </div>
+        
+        <div class="sidebar-item" onclick="showSection('earnings')">
+            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+            الأرباح
+        </div>
+        
+        <div class="sidebar-item" onclick="showSection('certificates')">
+            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            الشهادات
+        </div>
+        
+        <div class="sidebar-item" onclick="showSection('settings')">
+            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            الإعدادات
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Overview Section -->
+        <div class="section active" id="overview">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-4">مرحباً، أحمد!</h1>
+                <p class="text-gray-600">إليك نظرة عامة على نشاطك في المنصة</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stats-card fade-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <div class="text-2xl font-bold text-blue-600">5</div>
+                            <div class="text-gray-600">أعمال محمية</div>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-sm text-green-600">+2 هذا الشهر</div>
+                </div>
+
+                <div class="stats-card fade-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <div class="text-2xl font-bold text-green-600">12,500</div>
+                            <div class="text-gray-600">دج إجمالي الأرباح</div>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-sm text-green-600">+15% عن الشهر الماضي</div>
+                </div>
+
+                <div class="stats-card fade-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <div class="text-2xl font-bold text-purple-600">8</div>
+                            <div class="text-gray-600">عمليات شراء</div>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-sm text-green-600">+3 هذا الأسبوع</div>
+                </div>
+
+                <div class="stats-card fade-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <div class="text-2xl font-bold text-orange-600">4.8</div>
+                            <div class="text-gray-600">متوسط التقييم</div>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-sm text-green-600">+0.2 هذا الشهر</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="chart-container fade-in">
+                    <h3 class="text-lg font-semibold mb-4">أرباحك خلال الأشهر الستة الماضية</h3>
+                    <div id="earningsChart" style="height: 300px;"></div>
+                </div>
+
+                <div class="chart-container fade-in">
+                    <h3 class="text-lg font-semibold mb-4">أنواع الأعمال المسجلة</h3>
+                    <div id="worksTypeChart" style="height: 300px;"></div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="work-table fade-in">
+                <div class="table-header">
+                    <h3 class="text-lg font-semibold">آخر النشاطات</h3>
+                </div>
+                <div class="table-row">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="font-semibold">تم شراء رواية الخيميائي</div>
+                                <div class="text-sm text-gray-500">بواسطة محمد علي - 500 دج</div>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">قبل 2 ساعة</div>
+                    </div>
+                </div>
+                <div class="table-row">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="font-semibold">تم تسجيل عمل جديد</div>
+                                <div class="text-sm text-gray-500">شعار شركة تقنية - تمت الحماية</div>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">قبل 5 ساعات</div>
+                    </div>
+                </div>
+                <div class="table-row">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="font-semibold">تحديث الإحصائيات</div>
+                                <div class="text-sm text-gray-500">تم تحديث تقييمات أعمالك</div>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">أمس</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Works Section -->
+        <div class="section" id="works">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-4">أعمالي المسجلة</h1>
+                <p class="text-gray-600">إدارة أعمالك المحمية والتحكم في إعداداتها</p>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex flex-col sm:flex-row gap-4 justify-between">
+                    <div class="flex-1">
+                        <input type="text" class="form-input" placeholder="ابحث عن أعمالك..." id="worksSearch">
+                    </div>
+                    <div class="flex gap-2">
+                        <select class="form-input" id="worksFilter">
+                            <option value="all">كل الأعمال</option>
+                            <option value="protected">محمية</option>
+                            <option value="pending">قيد المراجعة</option>
+                            <option value="expired">منتهية الصلاحية</option>
+                        </select>
+                        <a href="register.html" class="btn-primary px-6 py-2 rounded-lg">تسجيل عمل جديد</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="work-table">
+                <div class="table-header grid grid-cols-6 gap-4">
+                    <div>العنوان</div>
+                    <div>النوع</div>
+                    <div>الحالة</div>
+                    <div>السعر</div>
+                    <div>المبيعات</div>
+                    <div>الإجراءات</div>
+                </div>
+                
+                <div class="table-row grid grid-cols-6 gap-4 items-center">
+                    <div>
+                        <div class="font-semibold">رواية الخيميائي</div>
+                        <div class="text-sm text-gray-500">مسجلة بتاريخ 15/01/2024</div>
+                    </div>
+                    <div>أدب وكتابة</div>
+                    <div><span class="status-badge status-protected">محمية</span></div>
+                    <div class="font-semibold">500 دج</div>
+                    <div>3</div>
+                    <div class="flex gap-2">
+                        <button class="btn-secondary px-3 py-1 rounded text-sm">تعديل</button>
+                        <button class="btn-primary px-3 py-1 rounded text-sm">شهادة</button>
+                    </div>
+                </div>
+                
+                <div class="table-row grid grid-cols-6 gap-4 items-center">
+                    <div>
+                        <div class="font-semibold">شعار شركة تقنية</div>
+                        <div class="text-sm text-gray-500">مسجلة بتاريخ 12/01/2024</div>
+                    </div>
+                    <div>تصميم</div>
+                    <div><span class="status-badge status-protected">محمية</span></div>
+                    <div class="font-semibold">1200 دج</div>
+                    <div>1</div>
+                    <div class="flex gap-2">
+                        <button class="btn-secondary px-3 py-1 rounded text-sm">تعديل</button>
+                        <button class="btn-primary px-3 py-1 rounded text-sm">شهادة</button>
+                    </div>
+                </div>
+                
+                <div class="table-row grid grid-cols-6 gap-4 items-center">
+                    <div>
+                        <div class="font-semibold">مكتبة جافاسكريبت</div>
+                        <div class="text-sm text-gray-500">مسجلة بتاريخ 10/01/2024</div>
+                    </div>
+                    <div>برمجيات</div>
+                    <div><span class="status-badge status-protected">محمية</span></div>
+                    <div class="font-semibold">2000 دج</div>
+                    <div>2</div>
+                    <div class="flex gap-2">
+                        <button class="btn-secondary px-3 py-1 rounded text-sm">تعديل</button>
+                        <button class="btn-primary px-3 py-1 rounded text-sm">شهادة</button>
+                    </div>
+                </div>
+                
+                <div class="table-row grid grid-cols-6 gap-4 items-center">
+                    <div>
+                        <div class="font-semibold">أغنية وطنية</div>
+                        <div class="text-sm text-gray-500">مسجلة بتاريخ 08/01/2024</div>
+                    </div>
+                    <div>موسيقى</div>
+                    <div><span class="status-badge status-pending">قيد المراجعة</span></div>
+                    <div class="font-semibold">800 دج</div>
+                    <div>0</div>
+                    <div class="flex gap-2">
+                        <button class="btn-secondary px-3 py-1 rounded text-sm">تعديل</button>
+                        <button class="btn-primary px-3 py-1 rounded text-sm">شهادة</button>
+                    </div>
+                </div>
+                
+                <div class="table-row grid grid-cols-6 gap-4 items-center">
+                    <div>
+                        <div class="font-semibold">لوحة زيتية - غروب</div>
+                        <div class="text-sm text-gray-500">مسجلة بتاريخ 05/01/2024</div>
+                    </div>
+                    <div>فنون بصرية</div>
+                    <div><span class="status-badge status-expired">منتهية</span></div>
+                    <div class="font-semibold">3500 دج</div>
+                    <div>1</div>
+                    <div class="flex gap-2">
+                        <button class="btn-secondary px-3 py-1 rounded text-sm">تجديد</button>
+                        <button class="btn-primary px-3 py-1 rounded text-sm">شهادة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Earnings Section -->
+        <div class="section" id="earnings">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-4">الأرباح والتحليلات</h1>
+                <p class="text-gray-600">تتبع أرباحك وتحليل أداء أعمالك</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="stats-card fade-in">
+                    <h3 class="text-lg font-semibold mb-2">الرصيد الحالي</h3>
+                    <div class="text-3xl font-bold text-green-600 mb-2">8,750 دج</div>
+                    <div class="text-sm text-gray-600">يمكن السحب</div>
+                </div>
+                
+                <div class="stats-card fade-in">
+                    <h3 class="text-lg font-semibold mb-2">الأرباح المعلقة</h3>
+                    <div class="text-3xl font-bold text-blue-600 mb-2">3,750 دج</div>
+                    <div class="text-sm text-gray-600">قيد التحويل</div>
+                </div>
+                
+                <div class="stats-card fade-in">
+                    <h3 class="text-lg font-semibold mb-2">إجمالي المبيعات</h3>
+                    <div class="text-3xl font-bold text-purple-600 mb-2">12,500 دج</div>
+                    <div class="text-sm text-gray-600">منذ البداية</div>
+                </div>
+            </div>
+
+            <div class="chart-container mb-8">
+                <h3 class="text-lg font-semibold mb-4">تحليل الأرباح الشهرية</h3>
+                <div id="detailedEarningsChart" style="height: 400px;"></div>
+            </div>
+
+            <div class="work-table">
+                <div class="table-header">
+                    <h3 class="text-lg font-semibold">سجل المعاملات</h3>
+                </div>
+                <div class="table-row grid grid-cols-5 gap-4">
+                    <div>التاريخ</div>
+                    <div>الوصف</div>
+                    <div>المبلغ</div>
+                    <div>الحالة</div>
+                    <div>الرصيد</div>
+                </div>
+                
+                <div class="table-row grid grid-cols-5 gap-4 items-center">
+                    <div>15/01/2024</div>
+                    <div>بيع رواية الخيميائي</div>
+                    <div class="text-green-600 font-semibold">+500 دج</div>
+                    <div><span class="status-badge status-protected">مكتمل</span></div>
+                    <div>9,250 دج</div>
+                </div>
+                
+                <div class="table-row grid grid-cols-5 gap-4 items-center">
+                    <div>14/01/2024</div>
+                    <div>بيع شعار شركة تقنية</div>
+                    <div class="text-green-600 font-semibold">+1200 دج</div>
+                    <div><span class="status-badge status-protected">مكتمل</span></div>
+                    <div>8,750 دج</div>
+                </div>
+                
+                <div class="table-row grid grid-cols-5 gap-4 items-center">
+                    <div>12/01/2024</div>
+                    <div>سحب إلى الحساب البنكي</div>
+                    <div class="text-red-600 font-semibold">-2000 دج</div>
+                    <div><span class="status-badge status-protected">مكتمل</span></div>
+                    <div>7,550 دج</div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button class="btn-primary px-8 py-3 rounded-lg" onclick="requestWithdrawal()">
+                    طلب سحب الأرباح
+                </button>
+            </div>
+        </div>
+
+        <!-- Certificates Section -->
+        <div class="section" id="certificates">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-4">شهادات الحماية</h1>
+                <p class="text-gray-600">إدارة شهادات حماية أعمالك وتحميلها</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="stats-card fade-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold">شهادة رواية الخيميائي</h3>
+                            <div class="text-sm text-gray-600">رقم الشهادة: CERT-2024-001</div>
+                        </div>
+                        <div class="status-badge status-protected">سارية</div>
+                    </div>
+                    <div class="space-y-2 text-sm mb-4">
+                        <div>تاريخ الإصدار: 15/01/2024</div>
+                        <div>تاريخ الانتهاء: 15/01/2034</div>
+                        <div>البصمة الرقمية: sha256:a1b2c3d4e5f6...</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn-primary px-4 py-2 rounded text-sm" onclick="downloadCertificate('CERT-2024-001')">
+                            تحميل
+                        </button>
+                        <button class="btn-secondary px-4 py-2 rounded text-sm" onclick="verifyCertificate('CERT-2024-001')">
+                            التحقق
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-card fade-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold">شهادة شعار شركة تقنية</h3>
+                            <div class="text-sm text-gray-600">رقم الشهادة: CERT-2024-002</div>
+                        </div>
+                        <div class="status-badge status-protected">سارية</div>
+                    </div>
+                    <div class="space-y-2 text-sm mb-4">
+                        <div>تاريخ الإصدار: 12/01/2024</div>
+                        <div>تاريخ الانتهاء: 12/01/2034</div>
+                        <div>البصمة الرقمية: sha256:f6e5d4c3b2a1...</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn-primary px-4 py-2 rounded text-sm" onclick="downloadCertificate('CERT-2024-002')">
+                            تحميل
+                        </button>
+                        <button class="btn-secondary px-4 py-2 rounded text-sm" onclick="verifyCertificate('CERT-2024-002')">
+                            التحقق
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div class="section" id="settings">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-4">الإعدادات</h1>
+                <p class="text-gray-600">إدارة حسابك وتفضيلاتك</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="stats-card fade-in">
+                    <h3 class="text-lg font-semibold mb-6">المعلومات الشخصية</h3>
+                    <form class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">الاسم الكامل</label>
+                            <input type="text" class="form-input" value="أحمد محمد">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">البريد الإلكتروني</label>
+                            <input type="email" class="form-input" value="ahmed@example.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">رقم الهاتف</label>
+                            <input type="tel" class="form-input" value="+213 555 123 456">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">البلد</label>
+                            <select class="form-input">
+                                <option>الجزائر</option>
+                                <option>المغرب</option>
+                                <option>تونس</option>
+                                <option>مصر</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary px-6 py-2 rounded-lg">حفظ التغييرات</button>
+                    </form>
+                </div>
+
+                <div class="stats-card fade-in">
+                    <h3 class="text-lg font-semibold mb-6">إعدادات الحساب</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-semibold mb-2">تغيير كلمة المرور</h4>
+                            <button class="btn-secondary px-4 py-2 rounded text-sm" onclick="changePassword()">
+                                تغيير كلمة المرور
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold mb-2">إعدادات الأمان</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" checked>
+                                    <span class="text-sm">المصادقة الثنائية</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" checked>
+                                    <span class="text-sm">إشعارات الأنشطة المشبوهة</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2">
+                                    <span class="text-sm">إشعارات البريد الإلكتروني</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold mb-2">معلومات الدفع</h4>
+                            <button class="btn-secondary px-4 py-2 rounded text-sm" onclick="managePayment()">
+                                إدارة وسائل الدفع
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold mb-2">الخصوصية</h4>
+                            <button class="btn-secondary px-4 py-2 rounded text-sm" onclick="privacySettings()">
+                                إعدادات الخصوصية
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Dashboard functionality
+        let currentSection = 'overview';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            initializeCharts();
+            initializeScrollAnimations();
+        });
+
+        function initializeDashboard() {
+            // Initialize theme toggle
+            document.getElementById('themeToggle').addEventListener('click', function() {
+                if (window.Archiva) {
+                    window.Archiva.toggleTheme();
+                }
+            });
+        }
+
+        function initializeCharts() {
+            // Earnings Chart
+            const earningsChart = echarts.init(document.getElementById('earningsChart'));
+            const earningsOption = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر', 'يناير']
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: {
+                        formatter: '{value} دج'
+                    }
+                },
+                series: [{
+                    data: [1200, 1900, 3000, 5000, 2000, 4500],
+                    type: 'line',
+                    smooth: true,
+                    itemStyle: {
+                        color: '#0066cc'
+                    },
+                    areaStyle: {
+                        color: 'rgba(0, 102, 204, 0.1)'
+                    }
+                }]
+            };
+            earningsChart.setOption(earningsOption);
+
+            // Works Type Chart
+            const worksTypeChart = echarts.init(document.getElementById('worksTypeChart'));
+            const worksTypeOption = {
+                tooltip: {
+                    trigger: 'item'
+                },
+                series: [{
+                    type: 'pie',
+                    radius: '70%',
+                    data: [
+                        { value: 2, name: 'أدب وكتابة' },
+                        { value: 1, name: 'تصميم' },
+                        { value: 1, name: 'برمجيات' },
+                        { value: 1, name: 'موسيقى' }
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+            worksTypeChart.setOption(worksTypeOption);
+
+            // Detailed Earnings Chart
+            const detailedEarningsChart = echarts.init(document.getElementById('detailedEarningsChart'));
+            const detailedEarningsOption = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['الأرباح', 'المبيعات']
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو']
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: {
+                        formatter: '{value} دج'
+                    }
+                },
+                series: [
+                    {
+                        name: 'الأرباح',
+                        type: 'bar',
+                        data: [2500, 3200, 2800, 3500, 4200, 3800],
+                        itemStyle: {
+                            color: '#0066cc'
+                        }
+                    },
+                    {
+                        name: 'المبيعات',
+                        type: 'line',
+                        data: [3, 5, 4, 6, 8, 7],
+                        yAxisIndex: 0,
+                        itemStyle: {
+                            color: '#00aa00'
+                        }
+                    }
+                ]
+            };
+            detailedEarningsChart.setOption(detailedEarningsOption);
+
+            // Make charts responsive
+            window.addEventListener('resize', function() {
+                earningsChart.resize();
+                worksTypeChart.resize();
+                detailedEarningsChart.resize();
+            });
+        }
+
+        function initializeScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.fade-in').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        function showSection(sectionId) {
+            // Update sidebar
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            currentSection = sectionId;
+            
+            // Reinitialize charts if needed
+            if (sectionId === 'earnings') {
+                setTimeout(initializeCharts, 100);
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        function downloadCertificate(certNumber) {
+            if (window.Archiva) {
+                window.Archiva.showNotification('جاري تحميل الشهادة...', 'info');
+            }
+            
+            // Simulate certificate download
+            setTimeout(() => {
+                const certData = {
+                    certificateNumber: certNumber,
+                    issueDate: new Date().toISOString(),
+                    valid: true
+                };
+                
+                const dataStr = JSON.stringify(certData, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `certificate-${certNumber}.json`;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                
+                if (window.Archiva) {
+                    window.Archiva.showNotification('تم تحميل الشهادة بنجاح', 'success');
+                }
+            }, 1000);
+        }
+
+        function verifyCertificate(certNumber) {
+            if (window.Archiva) {
+                window.Archiva.showNotification('جاري التحقق من الشهادة...', 'info');
+            }
+            
+            setTimeout(() => {
+                if (window.Archiva) {
+                    window.Archiva.showNotification('الشهادة صالحة وموثوقة', 'success');
+                }
+            }, 1500);
+        }
+
+        function requestWithdrawal() {
+            if (window.Archiva) {
+                window.Archiva.showNotification('تم تقديم طلب السحب بنجاح', 'success');
+            }
+        }
+
+        function changePassword() {
+            if (window.Archiva) {
+                window.Archiva.showNotification('سيتم إرسال رابط تغيير كلمة المرور إلى بريدك الإلكتروني', 'info');
+            }
+        }
+
+        function managePayment() {
+            if (window.Archiva) {
+                window.Archiva.showNotification('جاري فتح إعدادات الدفع...', 'info');
+            }
+        }
+
+        function privacySettings() {
+            if (window.Archiva) {
+                window.Archiva.showNotification('جاري فتح إعدادات الخصوصية...', 'info');
+            }
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            const toggleButton = document.querySelector('[onclick="toggleSidebar()"]');
+            
+            if (window.innerWidth <= 1024 && 
+                !sidebar.contains(e.target) && 
+                !toggleButton.contains(e.target) &&
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

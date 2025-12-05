@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل العمل - أرشيفا</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #000000;
+            --primary-white: #ffffff;
+            --charcoal-gray: #1a1a1a;
+            --light-gray: #f5f5f5;
+            --silver-gray: #c0c0c0;
+            --blue-accent: #0066cc;
+            --success-green: #00aa00;
+            --warning-red: #cc0000;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: var(--primary-black);
+            --text-primary: var(--primary-white);
+            --bg-secondary: var(--charcoal-gray);
+            --border-color: #333333;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: var(--primary-white);
+            --text-primary: var(--primary-black);
+            --bg-secondary: var(--light-gray);
+            --border-color: var(--silver-gray);
+        }
+
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="dark"] .nav-blur {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-bar {
+            background: var(--light-gray);
+            height: 4px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: var(--blue-accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .step-indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .step-indicator.active {
+            background: var(--blue-accent);
+            color: white;
+        }
+
+        .step-indicator.completed {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--blue-accent);
+            background: rgba(0, 102, 204, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--blue-accent);
+            background: rgba(0, 102, 204, 0.1);
+            transform: scale(1.02);
+        }
+
+        .file-preview {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .fingerprint-display {
+            background: var(--charcoal-gray);
+            color: var(--primary-white);
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            word-break: break-all;
+            margin: 1rem 0;
+        }
+
+        .certificate-preview {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .certificate-preview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="8" fill="rgba(0,0,0,0.05)">ARCHIVA</text></svg>') repeat;
+            pointer-events: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-black);
+            color: var(--primary-white);
+            border: 2px solid var(--primary-white);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-white);
+            color: var(--primary-black);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        .form-input {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--blue-accent);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .success-animation {
+            animation: successPulse 2s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .loading-spinner {
+            border: 3px solid var(--light-gray);
+            border-top: 3px solid var(--blue-accent);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 nav-blur">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-8">
+                    <a href="index.html" class="text-2xl font-bold text-gradient">أرشيفا</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-gray-600 hover:text-blue-400 transition-colors">الرئيسية</a>
+                    <div class="theme-toggle" id="themeToggle"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-24 pb-12">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto">
+                <!-- Header -->
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6">تسجيل عمل جديد</h1>
+                    <p class="text-xl text-gray-600">احمِ عملك الإبداعي باستخدام أحدث تقنيات التشفير والبلوكشين</p>
+                </div>
+
+                <!-- Progress Indicator -->
+                <div class="mb-12">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="step-indicator active" id="step1Indicator">1</div>
+                            <div class="text-sm">المعلومات الشخصية</div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="step-indicator" id="step2Indicator">2</div>
+                            <div class="text-sm">رفع العمل</div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="step-indicator" id="step3Indicator">3</div>
+                            <div class="text-sm">البصمة الرقمية</div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="step-indicator" id="step4Indicator">4</div>
+                            <div class="text-sm">الشهادة</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <!-- Form Steps -->
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-step active" id="step1">
+                        <h2 class="text-2xl font-bold mb-6">المعلومات الشخصية</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">الاسم الكامل *</label>
+                                <input type="text" class="form-input" id="fullName" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">البريد الإلكتروني *</label>
+                                <input type="email" class="form-input" id="email" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">رقم الهاتف</label>
+                                <input type="tel" class="form-input" id="phone">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">نوع الحساب</label>
+                                <select class="form-input" id="accountType">
+                                    <option value="individual">فرد</option>
+                                    <option value="company">شركة</option>
+                                    <option value="organization">مؤسسة</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-8 flex justify-between">
+                            <div></div>
+                            <button type="button" class="btn-primary px-8 py-3 rounded-lg" onclick="nextStep()">
+                                التالي
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Upload Work -->
+                    <div class="form-step" id="step2">
+                        <h2 class="text-2xl font-bold mb-6">رفع العمل</h2>
+                        
+                        <div class="upload-area" id="uploadArea">
+                            <div class="mb-4">
+                                <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">اسحب وأفلت ملفك هنا</h3>
+                            <p class="text-gray-600 mb-4">أو انقر لاختيار الملف</p>
+                            <p class="text-sm text-gray-500">الصيغ المدعومة: PDF, DOC, DOCX, JPG, PNG, MP4, MP3, ZIP</p>
+                            <input type="file" id="fileInput" class="hidden" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.mp4,.mp3,.zip">
+                        </div>
+
+                        <div class="file-preview" id="filePreview">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold" id="fileName"></div>
+                                        <div class="text-sm text-gray-500" id="fileSize"></div>
+                                    </div>
+                                </div>
+                                <button type="button" class="text-red-500 hover:text-red-700" onclick="removeFile()">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">عنوان العمل *</label>
+                                <input type="text" class="form-input" id="workTitle" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">نوع العمل *</label>
+                                <select class="form-input" id="workType" required>
+                                    <option value="">اختر النوع</option>
+                                    <option value="literature">أدب وكتابة</option>
+                                    <option value="art">فنون بصرية</option>
+                                    <option value="music">موسيقى</option>
+                                    <option value="code">برمجيات</option>
+                                    <option value="design">تصميم</option>
+                                    <option value="video">فيديو وصوت</option>
+                                    <option value="other">أخرى</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold mb-2">وصف العمل *</label>
+                                <textarea class="form-input" id="workDescription" rows="4" required></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">الكلمات المفتاحية</label>
+                                <input type="text" class="form-input" id="keywords" placeholder="أدخل كلمات مفتاحية مفصولة بفواصل">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">نوع الحقوق *</label>
+                                <select class="form-input" id="rightsType" required>
+                                    <option value="">اختر النوع</option>
+                                    <option value="copyright">حقوق النشر الكاملة</option>
+                                    <option value="creative_commons">المشاع الإبداعي</option>
+                                    <option value="commercial_license">ترخيص تجاري</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 flex justify-between">
+                            <button type="button" class="btn-secondary px-8 py-3 rounded-lg" onclick="prevStep()">
+                                السابق
+                            </button>
+                            <button type="button" class="btn-primary px-8 py-3 rounded-lg" onclick="nextStep()">
+                                التالي
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Digital Fingerprint -->
+                    <div class="form-step" id="step3">
+                        <h2 class="text-2xl font-bold mb-6">البصمة الرقمية</h2>
+                        
+                        <div class="text-center mb-8">
+                            <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">تم إنشاء البصمة الرقمية بنجاح</h3>
+                            <p class="text-gray-600">تم إنشاء بصمة رقمية فريدة لعملك باستخدام خوارزمية SHA-256</p>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold mb-2">البصمة الرقمية (Hash)</label>
+                            <div class="fingerprint-display" id="fingerprintDisplay">
+                                جاري إنشاء البصمة الرقمية...
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">الختم الزمني</label>
+                                <div class="form-input" id="timestampDisplay">
+                                    --
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">حالة التحقق</label>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span>موثق في البلوكشين</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                            <div class="flex items-start space-x-3">
+                                <svg class="w-6 h-6 text-blue-600 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div>
+                                    <h4 class="font-semibold text-blue-900 mb-1">معلومات مهمة</h4>
+                                    <p class="text-blue-700 text-sm">البصمة الرقمية تمثل "بصمة الأصبع" الفريدة لعملك. لا يمكن تزويرها أو تعديلها، وتستخدم كدليل قانوني على ملكيتك.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 flex justify-between">
+                            <button type="button" class="btn-secondary px-8 py-3 rounded-lg" onclick="prevStep()">
+                                السابق
+                            </button>
+                            <button type="button" class="btn-primary px-8 py-3 rounded-lg" onclick="nextStep()">
+                                إنشاء الشهادة
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Certificate -->
+                    <div class="form-step" id="step4">
+                        <h2 class="text-2xl font-bold mb-6">شهادة التسجيل</h2>
+                        
+                        <div class="certificate-preview" id="certificatePreview">
+                            <div class="text-center mb-6">
+                                <h3 class="text-2xl font-bold text-blue-600 mb-2">شهادة حماية الملكية الفكرية</h3>
+                                <div class="text-sm text-gray-600">رقم الشهادة: <span id="certNumber">CERT-2024-001</span></div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <h4 class="font-semibold mb-2">معلومات المالك</h4>
+                                    <div class="space-y-1 text-sm">
+                                        <div>الاسم: <span id="certOwnerName">--</span></div>
+                                        <div>البريد الإلكتروني: <span id="certOwnerEmail">--</span></div>
+                                        <div>تاريخ التسجيل: <span id="certDate">--</span></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-2">معلومات العمل</h4>
+                                    <div class="space-y-1 text-sm">
+                                        <div>العنوان: <span id="certWorkTitle">--</span></div>
+                                        <div>النوع: <span id="certWorkType">--</span></div>
+                                        <div>نوع الحقوق: <span id="certRightsType">--</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h4 class="font-semibold mb-2">البصمة الرقمية</h4>
+                                <div class="bg-gray-100 p-3 rounded-lg font-mono text-xs" id="certFingerprint">
+                                    --
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="text-sm text-gray-600 mb-4">هذه الشهادة معتمدة رقمياً وتحمل ختم المنصة</div>
+                                <div class="flex items-center justify-center space-x-2">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span class="text-green-600 font-semibold">معتمدة رقمياً</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-6">
+                            <div class="success-animation">
+                                <svg class="w-20 h-20 text-green-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-green-600 mb-2">تهانينا!</h3>
+                            <p class="text-gray-600 mb-6">تم تسجيل عملك بنجاح وحمايته ببصمة رقمية فريدة</p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button type="button" class="btn-primary px-8 py-3 rounded-lg" onclick="downloadCertificate()">
+                                تحميل الشهادة
+                            </button>
+                            <button type="button" class="btn-secondary px-8 py-3 rounded-lg" onclick="goToDashboard()">
+                                الذهاب إلى لوحة التحكم
+                            </button>
+                            <a href="marketplace.html" class="btn-secondary px-8 py-3 rounded-lg text-center">
+                                تصفح السوق
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Registration form functionality
+        let currentStep = 1;
+        let uploadedFile = null;
+        let digitalFingerprint = null;
+        let workData = {};
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUploadArea();
+            updateProgressIndicator();
+        });
+
+        function initializeUploadArea() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleDrop);
+            fileInput.addEventListener('change', handleFileSelect);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            uploadedFile = file;
+            
+            // Show file preview
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('filePreview').style.display = 'block';
+            
+            // Hide upload area
+            document.getElementById('uploadArea').style.display = 'none';
+            
+            // Auto-fill work title if empty
+            const workTitleInput = document.getElementById('workTitle');
+            if (!workTitleInput.value) {
+                workTitleInput.value = file.name.split('.')[0];
+            }
+        }
+
+        function removeFile() {
+            uploadedFile = null;
+            document.getElementById('filePreview').style.display = 'none';
+            document.getElementById('uploadArea').style.display = 'block';
+            document.getElementById('fileInput').value = '';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function nextStep() {
+            if (validateCurrentStep()) {
+                if (currentStep === 3) {
+                    generateFingerprint();
+                }
+                if (currentStep === 4) {
+                    generateCertificate();
+                }
+                
+                currentStep++;
+                showStep(currentStep);
+                updateProgressIndicator();
+                
+                if (currentStep === 3) {
+                    setTimeout(() => {
+                        generateFingerprint();
+                    }, 1000);
+                }
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+                updateProgressIndicator();
+            }
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.form-step').forEach(stepEl => {
+                stepEl.classList.remove('active');
+            });
+            
+            // Show current step
+            document.getElementById(`step${step}`).classList.add('active');
+        }
+
+        function updateProgressIndicator() {
+            const progressFill = document.getElementById('progressFill');
+            const progressPercentage = ((currentStep - 1) / 3) * 100;
+            progressFill.style.width = progressPercentage + '%';
+            
+            // Update step indicators
+            for (let i = 1; i <= 4; i++) {
+                const indicator = document.getElementById(`step${i}Indicator`);
+                indicator.classList.remove('active', 'completed');
+                
+                if (i < currentStep) {
+                    indicator.classList.add('completed');
+                } else if (i === currentStep) {
+                    indicator.classList.add('active');
+                }
+            }
+        }
+
+        function validateCurrentStep() {
+            switch (currentStep) {
+                case 1:
+                    const fullName = document.getElementById('fullName').value;
+                    const email = document.getElementById('email').value;
+                    if (!fullName || !email) {
+                        alert('الرجاء إكمال جميع الحقول المطلوبة');
+                        return false;
+                    }
+                    break;
+                    
+                case 2:
+                    if (!uploadedFile) {
+                        alert('الرجاء رفع ملف العمل');
+                        return false;
+                    }
+                    const workTitle = document.getElementById('workTitle').value;
+                    const workType = document.getElementById('workType').value;
+                    const workDescription = document.getElementById('workDescription').value;
+                    const rightsType = document.getElementById('rightsType').value;
+                    
+                    if (!workTitle || !workType || !workDescription || !rightsType) {
+                        alert('الرجاء إكمال جميع الحقول المطلوبة');
+                        return false;
+                    }
+                    
+                    // Save work data
+                    workData = {
+                        title: workTitle,
+                        type: workType,
+                        description: workDescription,
+                        keywords: document.getElementById('keywords').value,
+                        rightsType: rightsType,
+                        file: uploadedFile
+                    };
+                    break;
+            }
+            return true;
+        }
+
+        function generateFingerprint() {
+            if (!digitalFingerprint) {
+                // Simulate fingerprint generation
+                const timestamp = Date.now().toString();
+                const randomData = Math.random().toString(36).substring(2, 15);
+                const workDataString = JSON.stringify(workData);
+                
+                digitalFingerprint = 'sha256:' + btoa(timestamp + randomData + workDataString).substring(0, 44);
+                
+                // Display fingerprint
+                document.getElementById('fingerprintDisplay').textContent = digitalFingerprint;
+                
+                // Display timestamp
+                const now = new Date();
+                document.getElementById('timestampDisplay').textContent = now.toLocaleString('ar-DZ');
+            }
+        }
+
+        function generateCertificate() {
+            // Get personal info
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const now = new Date();
+            
+            // Update certificate display
+            document.getElementById('certOwnerName').textContent = fullName;
+            document.getElementById('certOwnerEmail').textContent = email;
+            document.getElementById('certDate').textContent = now.toLocaleDateString('ar-DZ');
+            document.getElementById('certWorkTitle').textContent = workData.title;
+            document.getElementById('certWorkType').textContent = getWorkTypeLabel(workData.type);
+            document.getElementById('certRightsType').textContent = getRightsTypeLabel(workData.rightsType);
+            document.getElementById('certFingerprint').textContent = digitalFingerprint;
+            document.getElementById('certNumber').textContent = 'CERT-' + now.getFullYear() + '-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+        }
+
+        function getWorkTypeLabel(type) {
+            const types = {
+                'literature': 'أدب وكتابة',
+                'art': 'فنون بصرية',
+                'music': 'موسيقى',
+                'code': 'برمجيات',
+                'design': 'تصميم',
+                'video': 'فيديو وصوت',
+                'other': 'أخرى'
+            };
+            return types[type] || type;
+        }
+
+        function getRightsTypeLabel(type) {
+            const types = {
+                'copyright': 'حقوق النشر الكاملة',
+                'creative_commons': 'المشاع الإبداعي',
+                'commercial_license': 'ترخيص تجاري'
+            };
+            return types[type] || type;
+        }
+
+        function downloadCertificate() {
+            // Simulate certificate download
+            const certificateData = {
+                owner: document.getElementById('certOwnerName').textContent,
+                email: document.getElementById('certOwnerEmail').textContent,
+                workTitle: document.getElementById('certWorkTitle').textContent,
+                workType: document.getElementById('certWorkType').textContent,
+                rightsType: document.getElementById('certRightsType').textContent,
+                fingerprint: digitalFingerprint,
+                certificateNumber: document.getElementById('certNumber').textContent,
+                date: document.getElementById('certDate').textContent
+            };
+            
+            const dataStr = JSON.stringify(certificateData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `certificate-${certificateData.certificateNumber}.json`;
+            link.click();
+            
+            URL.revokeObjectURL(url);
+            
+            // Show success message
+            if (window.Archiva) {
+                window.Archiva.showNotification('تم تحميل الشهادة بنجاح', 'success');
+            }
+        }
+
+        function goToDashboard() {
+            // In a real application, this would navigate to the user dashboard
+            alert('سيتم توجيهك إلى لوحة التحكم قريباً');
+        }
+
+        // Theme toggle functionality
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            if (window.Archiva) {
+                window.Archiva.toggleTheme();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أرشيفا - حماية الملكية الفكرية الرقمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #000000;
+            --primary-white: #ffffff;
+            --charcoal-gray: #1a1a1a;
+            --light-gray: #f5f5f5;
+            --silver-gray: #c0c0c0;
+            --blue-accent: #0066cc;
+            --success-green: #00aa00;
+            --warning-red: #cc0000;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: var(--primary-black);
+            --text-primary: var(--primary-white);
+            --bg-secondary: var(--charcoal-gray);
+            --border-color: #333333;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: var(--primary-white);
+            --text-primary: var(--primary-black);
+            --bg-secondary: var(--light-gray);
+            --border-color: var(--silver-gray);
+        }
+
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 100%),
+                        url('resources/hero-archiva.png') center/cover;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.3) 100%);
+            pointer-events: none;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #ffffff 0%, #c0c0c0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary {
+            background: var(--primary-black);
+            color: var(--primary-white);
+            border: 2px solid var(--primary-white);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-white);
+            color: var(--primary-black);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+
+        .stats-counter {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--blue-accent);
+        }
+
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="dark"] .nav-blur {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--charcoal-gray);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-icon:hover {
+            transform: scale(1.1);
+            background: var(--blue-accent);
+        }
+
+        .work-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .work-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .lang-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+            min-width: 120px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .lang-dropdown.show {
+            display: block;
+        }
+
+        .lang-option {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .lang-option:hover {
+            background: var(--border-color);
+        }
+
+        .theme-toggle {
+            width: 60px;
+            height: 30px;
+            background: var(--charcoal-gray);
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            background: var(--primary-white);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s ease;
+        }
+
+        [data-theme="dark"] .theme-toggle::before {
+            transform: translateX(30px);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            width: 30px;
+            height: 30px;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .mobile-menu-btn span {
+            width: 100%;
+            height: 2px;
+            background: var(--text-primary);
+            transition: all 0.3s ease;
+            display: block;
+        }
+
+        .mobile-menu-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translateY(12px);
+        }
+
+        .mobile-menu-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translateY(-12px);
+        }
+
+        .nav-links {
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+            }
+
+            .hidden.md\:flex {
+                display: none !important;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                right: 0;
+                left: 0;
+                background: var(--bg-secondary);
+                border-top: 1px solid var(--border-color);
+                flex-direction: column;
+                padding: 1rem 0;
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+                z-index: 40;
+            }
+
+            .nav-links.show {
+                max-height: 300px;
+            }
+
+            .nav-links a {
+                padding: 1rem 1.5rem;
+                border-bottom: 1px solid var(--border-color);
+                text-align: right;
+            }
+        }
+
+        .logo {
+            height: 50px;
+            width: auto;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 nav-blur">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-8">
+                    <img src="resources/logo.jpg" alt="أرشيفا" class="logo">
+                    <div class="hidden md:flex space-x-8 nav-links">
+                        <a href="#home" class="nav-link hover:text-blue-400 transition-colors">الرئيسية</a>
+                        <a href="#features" class="nav-link hover:text-blue-400 transition-colors">المميزات</a>
+                        <a href="#how-it-works" class="nav-link hover:text-blue-400 transition-colors">كيفية العمل</a>
+                        <a href="#marketplace" class="nav-link hover:text-blue-400 transition-colors">المكتبة</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button id="langToggle" class="flex items-center space-x-2 px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100 transition-colors">
+                            <span class="lang-text">العربية</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div id="langDropdown" class="lang-dropdown">
+                            <div class="lang-option" data-lang="ar">العربية</div>
+                            <div class="lang-option" data-lang="fr">Français</div>
+                            <div class="lang-option" data-lang="en">English</div>
+                        </div>
+                    </div>
+                    <div class="theme-toggle" id="themeToggle"></div>
+                    <a href="register.html" class="btn-primary px-6 py-2 rounded-lg">تسجيل العمل</a>
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile Navigation Links -->
+            <div class="nav-links md:hidden" id="mobileMenu">
+                <a href="#home" class="nav-link hover:text-blue-400 transition-colors">الرئيسية</a>
+                <a href="#features" class="nav-link hover:text-blue-400 transition-colors">المميزات</a>
+                <a href="#how-it-works" class="nav-link hover:text-blue-400 transition-colors">كيفية العمل</a>
+                <a href="#marketplace" class="nav-link hover:text-blue-400 transition-colors">المكتبة</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg flex items-center justify-center relative">
+        <div class="container mx-auto px-6 text-center relative z-10">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-6xl md:text-8xl font-black mb-6 text-gradient" id="heroTitle">
+                    حماية الملكية الفكرية
+                </h1>
+                <div class="text-xl md:text-2xl mb-8 text-gray-300" id="heroSubtitle">
+                    <span id="typed-text"></span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                    <a href="register.html" class="btn-primary px-8 py-4 rounded-lg text-lg font-semibold">
+                        ابدأ الآن - سجل عملك
+                    </a>
+                    <a href="marketplace.html" class="btn-secondary px-8 py-4 rounded-lg text-lg font-semibold">
+                        تصفح المكتبة
+                    </a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+                    <div class="text-center fade-in">
+                        <div class="stats-counter" data-target="25000">0</div>
+                        <div class="text-gray-300">عمل محمي</div>
+                    </div>
+                    <div class="text-center fade-in">
+                        <div class="stats-counter" data-target="1500">0</div>
+                        <div class="text-gray-300">مبدع مسجل</div>
+                    </div>
+                    <div class="text-center fade-in">
+                        <div class="stats-counter" data-target="99">0</div>
+                        <div class="text-gray-300">نسبة الأمان</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Floating Elements -->
+        <div class="absolute top-20 left-10 floating-element opacity-20">
+            <img src="resources/logo.jpg" alt="أرشيفا" class="w-32 h-32 rounded-full object-cover border-2 border-white">
+        </div>
+        <div class="absolute bottom-20 right-10 floating-element opacity-20" style="animation-delay: -2s;">
+            <div class="w-24 h-24 border-2 border-white rounded-lg rotate-45"></div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">لماذا تختار أرشيفا؟</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    منصة متكاملة لحماية الملكية الفكرية باستخدام أحدث تقنيات البلوكشين والتشفير
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="card-hover bg-white p-8 rounded-xl text-center fade-in">
+                    <div class="feature-icon">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">حماية قصوى</h3>
+                    <p class="text-gray-600">تشفير عسكري وبصمة رقمية فريدة لكل عمل تحميه من التزوير والسرقة</p>
+                </div>
+                
+                <div class="card-hover bg-white p-8 rounded-xl text-center fade-in">
+                    <div class="feature-icon">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">إثبات قانوني</h3>
+                    <p class="text-gray-600">ختم زمني لا يمكن تزويره يثبت أسبقية ملكيتك في أي نزاع قانوني</p>
+                </div>
+                
+                <div class="card-hover bg-white p-8 rounded-xl text-center fade-in">
+                    <div class="feature-icon">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">سوق عالمي</h3>
+                    <p class="text-gray-600">عرض أعمالك لجمهور عالمي وتحقيق دخل من تراخيص الاستخدام</p>
+                </div>
+                
+                <div class="card-hover bg-white p-8 rounded-xl text-center fade-in">
+                    <div class="feature-icon">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">سريع وسهل</h3>
+                    <p class="text-gray-600">عملية التسجيل تستغرق دقائق فقط مع واجهة سهلة الاستخدام</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">كيف تعمل المنصة؟</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    أربع خطوات بسيطة لحماية عملك الإبداعي وتحقيق الربح منه
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center fade-in">
+                    <div class="w-20 h-20 bg-black text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">1</div>
+                    <h3 class="text-xl font-bold mb-4">سجل حسابك</h3>
+                    <p class="text-gray-600">أنشئ حسابك الشخصي واكمل عملية التحقق من الهوية</p>
+                </div>
+                
+                <div class="text-center fade-in">
+                    <div class="w-20 h-20 bg-black text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">2</div>
+                    <h3 class="text-xl font-bold mb-4">ارفع عملك</h3>
+                    <p class="text-gray-600">قم برفع ملف عملك مع إضافة الوصف والتصنيف المناسب</p>
+                </div>
+                
+                <div class="text-center fade-in">
+                    <div class="w-20 h-20 bg-black text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">3</div>
+                    <h3 class="text-xl font-bold mb-4">احصل على الحماية</h3>
+                    <p class="text-gray-600">يتم إنشاء بصمة رقمية فريدة وختم زمني للحماية</p>
+                </div>
+                
+                <div class="text-center fade-in">
+                    <div class="w-20 h-20 bg-black text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">4</div>
+                    <h3 class="text-xl font-bold mb-4">اعرض واربح</h3>
+                    <p class="text-gray-600">اعرض عملك في السوق واربح من تراخيص الاستخدام</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Works Section -->
+    <section id="marketplace" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">أحدث الأعمال</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    استكشف أحدث الأعمال المحمية والمتاحة للترخيص
+                </p>
+            </div>
+            
+            <div class="splide" id="works-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="work-card p-6 mx-2">
+                                <div class="h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+                                    <span class="text-gray-500">رواية إلكترونية</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">رواية الخيميائي</h3>
+                                <p class="text-gray-600 mb-4">رواية فلسفية تحكي قصة شاب يبحث عن كنزه الشخصي</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-blue-600 font-bold">500 دج</span>
+                                    <button class="btn-primary px-4 py-2 rounded-lg text-sm">عرض التفاصيل</button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="work-card p-6 mx-2">
+                                <div class="h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+                                    <span class="text-gray-500">تصميم جرافيك</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">شعار شركة تقنية</h3>
+                                <p class="text-gray-600 mb-4">تصميم شعار احترافي لشركة ناشئة في مجال التقنية</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-blue-600 font-bold">1200 دج</span>
+                                    <button class="btn-primary px-4 py-2 rounded-lg text-sm">عرض التفاصيل</button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="work-card p-6 mx-2">
+                                <div class="h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+                                    <span class="text-gray-500">كود برمجي</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">مكتبة جافاسكريبت</h3>
+                                <p class="text-gray-600 mb-4">مكتبة برمجية لتسهيل عمليات الرسوم المتحركة</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-blue-600 font-bold">2000 دج</span>
+                                    <button class="btn-primary px-4 py-2 rounded-lg text-sm">عرض التفاصيل</button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="work-card p-6 mx-2">
+                                <div class="h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+                                    <span class="text-gray-500">موسيقى</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">أغنية وطنية</h3>
+                                <p class="text-gray-600 mb-4">أغنية وطنية احتفالاً بالذكرى الستين للاستقلال</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-blue-600 font-bold">800 دج</span>
+                                    <button class="btn-primary px-4 py-2 rounded-lg text-sm">عرض التفاصيل</button>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="marketplace.html" class="btn-primary px-8 py-4 rounded-lg text-lg font-semibold">
+                    تصفح جميع الأعمال
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Indicators Section -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">ثقة المبدعين</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    انضم إلى آلاف المبدعين الذين يثقون بأرشيفا لحماية أعمالهم
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center fade-in">
+                    <div class="text-5xl font-black text-blue-600 mb-4" data-target="100">0</div>
+                    <div class="text-lg font-semibold mb-2">نسبة الرضا</div>
+                    <div class="text-gray-600">من المبدعين عن خدماتنا</div>
+                </div>
+                
+                <div class="text-center fade-in">
+                    <div class="text-5xl font-black text-blue-600 mb-4" data-target="24">0</div>
+                    <div class="text-lg font-semibold mb-2">دعم فني</div>
+                    <div class="text-gray-600">متاح على مدار الساعة</div>
+                </div>
+                
+                <div class="text-center fade-in">
+                    <div class="text-5xl font-black text-blue-600 mb-4" data-target="60">0</div>
+                    <div class="text-lg font-semibold mb-2">ثانية</div>
+                    <div class="text-gray-600">متوسط وقت حماية العمل</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white py-12">
+        <div class="container mx-auto px-6 text-center">
+            <div class="text-3xl font-bold text-gradient mb-4">أرشيفا</div>
+            <p class="text-gray-400 mb-8">حماية الملكية الفكرية في العصر الرقمي</p>
+            <div class="border-t border-gray-800 pt-8">
+                <p class="text-gray-500">© 2024 أرشيفا. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
